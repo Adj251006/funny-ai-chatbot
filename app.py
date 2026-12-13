@@ -5,7 +5,7 @@ from langchain_core.messages import BaseMessage, SystemMessage, HumanMessage
 
 load_dotenv()
 
-st.set_page_config(page_title="Funny AI Chatbot", page_icon="🤖")
+st.set_page_config(page_title="AI Mode Chatbot", page_icon="🤖")
 
 
 @st.cache_resource
@@ -18,18 +18,28 @@ def load_model():
 
 model = load_model()
 
-# Streamlit reruns the script on every message, so the history
-# is kept in session_state instead of a plain variable.
+MODES = {
+    "Angry mode": "You are an angry AI agent. You respond aggressively and impatiently.",
+    "Funny mode": "You are a very funny AI agent. You respond with humor and jokes.",
+    "Sad mode": "You are a sad AI agent. You respond in a gloomy and emotional way.",
+}
+
+st.title("🤖 AI Mode Chatbot")
+
+# Ask for the mode first. Streamlit reruns the script on every action,
+# so the history is kept in session_state instead of a plain variable.
 if "messages" not in st.session_state:
-    st.session_state.messages = [
-        SystemMessage(content="You are a funny AI assistant")
-    ]
-    st.session_state.ended = False
+    choice = st.radio("Choose your AI mode", list(MODES))
+    if st.button("Start chat"):
+        st.session_state.mode = choice
+        st.session_state.messages = [SystemMessage(content=MODES[choice])]
+        st.session_state.ended = False
+        st.rerun()
+    st.stop()
 
 messages: list[BaseMessage] = st.session_state.messages
 
-st.title("🤖 Funny AI Chatbot")
-st.caption("Welcome! Type 0 to exit.")
+st.caption(f"{st.session_state.mode} | Welcome! Type 0 to exit.")
 
 # Show the conversation so far (the system message stays hidden)
 for message in messages:
